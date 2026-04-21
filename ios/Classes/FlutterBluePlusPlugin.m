@@ -1344,6 +1344,10 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
 
     // discover characteristics and included services
     [self.servicesToDiscover addObjectsFromArray:peripheral.services];
+    if (peripheral.state != CBPeripheralStateConnected) {
+        Log(LDEBUG, @"didDiscoverServices: peripheral no longer connected, skipping discovery");
+        return;
+    }
     for (CBService *s in [peripheral services]) {
         Log(LDEBUG, @"  svc: %@", [s.UUID uuidStr]);
         [peripheral discoverIncludedServices:nil forService:s];
@@ -1367,6 +1371,10 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
     // Loop through and discover descriptors for characteristics
     [self.servicesToDiscover removeObject:service];
     [self.characteristicsToDiscover addObjectsFromArray:service.characteristics];
+    if (peripheral.state != CBPeripheralStateConnected) {
+        Log(LDEBUG, @"didDiscoverCharacteristicsForService: peripheral no longer connected, skipping descriptor discovery");
+        return;
+    }
     for (CBCharacteristic *c in [service characteristics])
     {
         Log(LDEBUG, @"    chr: %@", [c.UUID uuidStr]);
@@ -1439,6 +1447,10 @@ typedef NS_ENUM(NSUInteger, LogLevel) {
     [services addObjectsFromArray:service.includedServices];
 
     [self.servicesToDiscover addObjectsFromArray:service.includedServices];
+    if (peripheral.state != CBPeripheralStateConnected) {
+        Log(LDEBUG, @"didDiscoverIncludedServicesForService: peripheral no longer connected, skipping discovery");
+        return;
+    }
     for (CBService *s in service.includedServices)
     {
         Log(LDEBUG, @"    svc: %@", [s.UUID uuidStr]);
